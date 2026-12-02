@@ -1,0 +1,17 @@
+name: XSDMUSIC远程协助 Build
+
+on:
+  push:
+    branches:
+      - xsd/main
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+jobs:
+  build-xsd-remote-assist:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
+      upload-tag: "xsd"
