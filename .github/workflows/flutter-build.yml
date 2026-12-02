@@ -2474,7 +2474,6 @@ jobs:
       # and failed to makepkg arm64 on x86_64
       - name: Patch archlinux PKGBUILD
         if: false
-        if: matrix.job.arch == 'x86_64' && env.UPLOAD_ARTIFACT == 'true'
         run: |
           sed -i "s/x86_64/${{ matrix.job.arch }}/g" res/PKGBUILD
           if [[ "${{ matrix.job.arch }}" == "aarch64" ]]; then
@@ -2483,7 +2482,6 @@ jobs:
 
       - name: Build archlinux package
         if: false
-        if: matrix.job.arch == 'x86_64' && env.UPLOAD_ARTIFACT == 'true'
         uses: rustdesk-org/arch-makepkg-action@04200739ed1d0bf6f2188b6736b26a767c57a7f9 # no release tag; commit 2026-05-26
         with:
           packages:
@@ -2493,7 +2491,6 @@ jobs:
       # PKGBUILD skips libdrmtap when it finds none, so check the package like the deb and the rpms.
       - name: Check the archlinux package carries libdrmtap
         if: false
-        if: matrix.job.arch == 'x86_64' && env.UPLOAD_ARTIFACT == 'true'
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -2513,7 +2510,6 @@ jobs:
 
       - name: Publish archlinux package
         if: false
-        if: matrix.job.arch == 'x86_64' && env.UPLOAD_ARTIFACT == 'true'
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         with:
           prerelease: true
