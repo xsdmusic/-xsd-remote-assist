@@ -881,11 +881,10 @@ jobs:
             ./SignOutput/rustdesk-*.exe
 
   build-rustdesk-ios:
-    if: ${{ inputs.upload-artifact }}
+    if: false
     name: build rustdesk ios ipa
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
-    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -1321,7 +1320,6 @@ jobs:
     needs: [build-for-windows-flutter, build-for-windows-sciter, build-for-macOS]
     if: false
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact && inputs.publish-update-metadata && github.repository == 'rustdesk/rustdesk' }}
     concurrency:
       group: signed-update-${{ inputs.upload-tag }}
       cancel-in-progress: false
@@ -1458,7 +1456,6 @@ jobs:
       - build-for-macOS
       - build-for-windows-flutter
       - build-for-windows-sciter
-    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Download artifacts
@@ -2534,9 +2531,8 @@ jobs:
   # the drm backend and libdrmtap, off until allow-drm-capture is on.
   # Built only when uploading (nightly, tags), as build-rustdesk-linux builds aarch64.
   build-rustdesk-linux-riscv64:
-    if: ${{ inputs.upload-artifact }}
-    needs: [generate-bridge]
     if: false
+    needs: [generate-bridge]
     name: build rustdesk linux riscv64
     runs-on: ubuntu-24.04
     env:
@@ -2815,9 +2811,8 @@ jobs:
           path: ${{ env.DEB }}
 
   build-rustdesk-linux-sciter:
-    if: ${{ inputs.upload-artifact }}
-    needs: [validate-update-metadata-keys]
     if: false
+    needs: [validate-update-metadata-keys]
     runs-on: ${{ matrix.job.on }}
     name: build-rustdesk-linux-sciter ${{ matrix.job.target }}
     strategy:
@@ -3086,7 +3081,6 @@ jobs:
     needs: [build-rustdesk-linux]
     if: false
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact }}
     strategy:
       fail-fast: false
       matrix:
@@ -3142,7 +3136,6 @@ jobs:
       - build-rustdesk-linux-sciter
     if: false
     runs-on: ${{ matrix.job.on }}
-    if: ${{ inputs.upload-artifact }}
     strategy:
       fail-fast: false
       matrix:
@@ -3223,9 +3216,8 @@ jobs:
             flatpak/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.flatpak
 
   build-rustdesk-web:
-    if: False
-    needs: [validate-update-metadata-keys]
     if: false
+    needs: [validate-update-metadata-keys]
     name: build-rustdesk-web
     runs-on: ubuntu-22.04
     permissions:
