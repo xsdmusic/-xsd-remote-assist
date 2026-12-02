@@ -523,9 +523,8 @@ jobs:
         run: |
           cp -r ./rustdesk ./xsd-portable
           mv ./xsd-portable/rustdesk.exe ./xsd-portable/XSDMUSICRemote.exe
-          (cd ./xsd-portable && zip -qr ../XSDMUSICRemote-${{ env.VERSION }}-win-portable.zip .)
           mkdir -p ./xsd-artifacts
-          mv ./XSDMUSICRemote-${{ env.VERSION }}-win-portable.zip ./xsd-artifacts/
+          powershell -NoProfile -Command "Compress-Archive -Path ./xsd-portable/* -DestinationPath ./xsd-artifacts/XSDMUSICRemote-${{ env.VERSION }}-win-portable.zip -Force"
 
       - name: Upload XSDMUSIC portable zip
         if: env.UPLOAD_ARTIFACT == 'true'
