@@ -2373,8 +2373,6 @@ jobs:
             for name in rustdesk*??.deb; do
               mv "$name" "${name%%.deb}-${{ matrix.job.arch }}.deb"
             done
-            # XSDMUSIC: rename deb to product name
-            mv rustdesk-*-${{ matrix.job.arch }}.deb XSDMUSICRemote-*-${{ matrix.job.arch }}.deb
 
             # The rpm must carry libdrmtap, and must not inherit its glibc requirement: the spec
             # excludes /usr/lib/rustdesk from auto-requires, so hosts whose glibc is older than the
