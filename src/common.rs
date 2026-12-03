@@ -2516,6 +2516,15 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
+    // XSDMUSIC: load_custom_client runs twice on desktop flutter -- once from core_main
+    // and again from flutter_ffi's initialize(). The second call happens in the Dart FFI
+    // context, where sign::verify (libsodium crypto_sign_ed25519_open) aborts the process
+    // with exit code 3 on this build. The first load already applied the config, so any
+    // re-entry is skipped entirely.
+    static CUSTOM_CLIENT_LOADED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if CUSTOM_CLIENT_LOADED.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
