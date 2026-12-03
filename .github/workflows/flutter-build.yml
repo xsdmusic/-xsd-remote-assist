@@ -1239,6 +1239,11 @@ jobs:
         shell: bash
         run: |
           cp ./res/xsd/custom.txt ./flutter/build/macos/Build/Products/Release/RustDesk.app/Contents/Resources/custom.txt
+          # The flutter build adhoc-signs the bundle; adding files afterwards breaks the
+          # seal and macOS (arm64) refuses to launch the app with "can't be opened"
+          # even with Gatekeeper disabled. Re-sign adhoc after the injection.
+          codesign --force --deep -s - ./flutter/build/macos/Build/Products/Release/RustDesk.app
+          codesign -vv ./flutter/build/macos/Build/Products/Release/RustDesk.app
 
       - name: create unsigned dmg
         if: env.UPLOAD_ARTIFACT == 'true'
