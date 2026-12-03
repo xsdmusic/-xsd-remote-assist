@@ -163,15 +163,25 @@ pub fn new() -> ServerPtr {
     }
     #[cfg(all(target_os = "windows", feature = "flutter"))]
     {
-        match printer_service::init(&crate::get_app_name()) {
-            Ok(()) => {
-                log::info!("printer service initialized");
-                server.add_service(Box::new(printer_service::new(
-                    printer_service::NAME.to_owned(),
-                )));
-            }
-            Err(e) => {
-                log::error!("printer service init failed: {}", e);
+        // XSDMUSIC custom client: the prebuilt printer_driver_adapter.dll parses custom.txt
+        // itself with the *official* RustDesk public key (its verification always fails for a
+        // re-signed custom client), then panics ("unexpected stage") and aborts the whole
+        // process with ExitProcess(3) shortly after startup. A pure controlled-end client has
+        // no need for the remote-printer service, so never load that DLL here.
+        // See the 2026-12-03 instant-crash investigation.
+        if crate::common::is_custom_client() {
+            log::info!("printer service disabled for custom client");
+        } else {
+            match printer_service::init(&crate::get_app_name()) {
+                Ok(()) => {
+                    log::info!("printer service initialized");
+                    server.add_service(Box::new(printer_service::new(
+                        printer_service::NAME.to_owned(),
+                    )));
+                }
+                Err(e) => {
+                    log::error!("printer service init failed: {}", e);
+                }
             }
         }
     }
