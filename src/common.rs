@@ -2516,15 +2516,6 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 }
 
 pub fn load_custom_client() {
-    // XSDMUSIC: load_custom_client runs twice on desktop flutter -- once from core_main
-    // and again from flutter_ffi's initialize(). The second call happens in the Dart FFI
-    // context, where sign::verify (libsodium crypto_sign_ed25519_open) aborts the process
-    // with exit code 3 on this build. The first load already applied the config, so any
-    // re-entry is skipped entirely.
-    static CUSTOM_CLIENT_LOADED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    if CUSTOM_CLIENT_LOADED.swap(true, std::sync::atomic::Ordering::SeqCst) {
-        return;
-    }
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -2623,10 +2614,23 @@ pub fn get_dst_align_rgba() -> usize {
 }
 
 pub fn read_custom_client(config: &str) {
+    // XSDMUSIC debug probe: XSD_PROBE=noverify skips the sign::verify FFI call and
+    // marker files under %TEMP% pinpoint the last executed step. Remove before release.
+    let probe = std::env::var("XSD_PROBE").unwrap_or_default();
+    let marker = |name: &str| {
+        let _ = std::fs::write(
+            std::env::temp_dir().join(format!("xsd_probe_{}", name)),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_micros().to_string())
+                .unwrap_or_default(),
+        );
+    };
     let Ok(data) = decode64(config) else {
         log::error!("Failed to decode custom client config");
         return;
     };
+    marker("m1_decode");
     // XSDMUSIC custom client: verification key replaced with our own signing keypair.
     // Private key is kept by XSDMUSIC, never distributed.
     const KEY: &str = "MTibREgZ2MmQyN1WDkTZiNphloL0fxx7Gw/SaR06TKc=";
@@ -2634,7 +2638,14 @@ pub fn read_custom_client(config: &str) {
         log::error!("Failed to parse public key of custom client");
         return;
     };
-    let Ok(data) = sign::verify(&data, &pk) else {
+    marker("m2_pk");
+    if probe == "noverify" {
+        log::warn!("XSD_PROBE=noverify: skipping sign::verify");
+        return;
+    }
+    let verified = sign::verify(&data, &pk);
+    marker("m3_verify_done");
+    let Ok(data) = verified else {
         log::error!("Failed to dec custom client config");
         return;
     };
